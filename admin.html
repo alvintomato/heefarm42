@@ -486,9 +486,102 @@
     border: 1px solid var(--line);
   }
   .hidden { display: none !important; }
+  /* ── Login Gate ── */
+  .login-gate {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: var(--bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .login-card {
+    width: 100%;
+    max-width: 360px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    padding: 28px 24px;
+  }
+  .login-brand {
+    font-size: 20px;
+    font-weight: 700;
+    margin: 0 0 6px;
+    letter-spacing: -0.02em;
+  }
+  .login-brand .num { color: var(--accent); }
+  .login-sub {
+    margin: 0 0 20px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .login-field { margin-bottom: 12px; }
+  .login-field label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .login-field input {
+    width: 100%;
+    padding: 11px 12px;
+    font-size: 14px;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 0;
+  }
+  .login-field input:focus {
+    outline: none;
+    border-color: var(--line-strong);
+    background: var(--surface);
+  }
+  .login-submit {
+    width: 100%;
+    min-height: 44px;
+    margin-top: 6px;
+    background: var(--ink);
+    color: var(--surface);
+    font-size: 14px;
+    font-weight: 600;
+    border: 0;
+    cursor: pointer;
+  }
+  .login-error {
+    margin: 10px 0 0;
+    font-size: 12.5px;
+    color: var(--accent);
+    min-height: 18px;
+  }
+  .btn-logout {
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    font-size: 12.5px;
+    cursor: pointer;
+    padding: 4px 6px;
+  }
 </style>
 </head>
 <body>
+
+<div id="loginGate" class="login-gate" aria-label="관리자 로그인">
+  <form class="login-card" onsubmit="return handleAdminLogin(event)">
+    <div class="login-brand">희팜 <span class="num">42</span> 관리</div>
+    <p class="login-sub">관리자 아이디와 비밀번호를 입력해 주세요.</p>
+    <div class="login-field">
+      <label for="loginId">아이디</label>
+      <input id="loginId" type="text" autocomplete="username" placeholder="아이디" required>
+    </div>
+    <div class="login-field">
+      <label for="loginPw">비밀번호</label>
+      <input id="loginPw" type="password" autocomplete="current-password" placeholder="비밀번호" required>
+    </div>
+    <button type="submit" class="login-submit">로그인</button>
+    <p id="loginError" class="login-error" role="alert"></p>
+  </form>
+</div>
 
 <header class="topbar">
   <div class="topbar-inner">
@@ -497,6 +590,7 @@
       <button type="button" class="active" data-tab="orders" onclick="switchTab('orders')">주문</button>
       <button type="button" data-tab="stock" onclick="switchTab('stock')">재고</button>
       <button type="button" data-tab="market" onclick="switchTab('market')">5kg 시세</button>
+      <button type="button" class="btn-logout" onclick="handleAdminLogout()">로그아웃</button>
     </nav>
   </div>
 </header>
@@ -761,6 +855,45 @@
 </main>
 
 <script>
+const ADMIN_AUTH_KEY = "heefarm42_admin_unlocked_v1";
+const ADMIN_CRED_HASH = "b5a15964dee22f8ee7c326ae20f951a1616ae8add12073760a4089bae396d386";
+
+async function sha256Hex(str) {
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+}
+
+function applyAdminGate() {
+  const unlocked = sessionStorage.getItem(ADMIN_AUTH_KEY) === "1";
+  const gate = document.getElementById("loginGate");
+  if (gate) gate.classList.toggle("hidden", unlocked);
+}
+
+async function handleAdminLogin(e) {
+  e.preventDefault();
+  const id = (document.getElementById("loginId").value || "").trim();
+  const pw = document.getElementById("loginPw").value || "";
+  const err = document.getElementById("loginError");
+  const digest = await sha256Hex("heefarm42:" + id + ":" + pw);
+  if (digest === ADMIN_CRED_HASH) {
+    sessionStorage.setItem(ADMIN_AUTH_KEY, "1");
+    err.textContent = "";
+    document.getElementById("loginPw").value = "";
+    applyAdminGate();
+  } else {
+    err.textContent = "아이디 또는 비밀번호가 맞지 않습니다.";
+  }
+  return false;
+}
+
+function handleAdminLogout() {
+  sessionStorage.removeItem(ADMIN_AUTH_KEY);
+  applyAdminGate();
+  const idEl = document.getElementById("loginId");
+  if (idEl) idEl.focus();
+}
+
+applyAdminGate();
 const ORDER_PREFIX = "order:";
 const STOCK_KEY = "stock:base_kg";
 const STOCK_LOG_PREFIX = "stocklog:";
