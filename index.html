@@ -1,0 +1,767 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>희팜42 (HEEFARM 42)</title>
+<script src="https://t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"></script>
+<style>
+  :root {
+    --bg: #FFFFFF;
+    --bg-sub: #F7F6F2;
+    --ink: #171614;
+    --ink-soft: #4A463F;
+    --muted: #767066;
+    --line: #E5E1D8;
+    --line-strong: #171614;
+    --accent: #B4231D;
+    --green: #254E37;
+    --sans: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
+    --mono: 'JetBrains Mono', monospace;
+    --maxw: 680px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+  }
+  body {
+    margin: 0;
+    padding: 0 0 calc(32px + env(safe-area-inset-bottom));
+    font-size: 15px;
+    line-height: 1.65;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    overflow-x: hidden;
+  }
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  a { color: inherit; text-decoration: none; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+
+  .wrap {
+    width: 100%;
+    max-width: var(--maxw);
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+
+  /* ── Top Bar ── */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--line);
+  }
+  .topbar-inner {
+    max-width: var(--maxw);
+    margin: 0 auto;
+    padding: 0 24px;
+    height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .brand {
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+  }
+  .brand .num { color: var(--accent); }
+  .nav {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    font-size: 13.5px;
+    color: var(--ink-soft);
+    white-space: nowrap;
+  }
+  @media (max-width: 440px) {
+    .nav-hide-sm { display: none; }
+    .nav { gap: 13px; font-size: 13px; }
+  }
+
+  /* ── Main Photo + Product Header ── */
+  .hero-img-box {
+    width: 100%;
+    max-width: var(--maxw);
+    margin: 0 auto;
+    background: var(--bg-sub);
+  }
+  .hero-img-box img {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+  }
+  .prod-header {
+    padding: 26px 0 22px;
+    border-bottom: 1px solid var(--line);
+  }
+  .prod-brand-line {
+    font-size: 12.5px;
+    color: var(--muted);
+    margin: 0 0 6px;
+  }
+  .prod-main-title {
+    font-size: clamp(22px, 5.2vw, 28px);
+    font-weight: 700;
+    line-height: 1.3;
+    letter-spacing: -0.025em;
+    margin: 0 0 10px;
+  }
+  .prod-main-price {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+    margin: 0 0 14px;
+  }
+  .prod-main-price span {
+    font-size: 13.5px;
+    font-weight: 400;
+    color: var(--muted);
+    margin-left: 6px;
+  }
+  .prod-main-lead {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.72;
+    color: var(--ink-soft);
+  }
+
+  /* ── Compact Spec Rows (배송 · 원산지 · 무료 배송) ── */
+  .spec-table {
+    width: 100%;
+    border-collapse: collapse;
+    border-bottom: 1px solid var(--line);
+  }
+  .spec-table tr + tr {
+    border-top: 1px solid var(--line);
+  }
+  .spec-table th,
+  .spec-table td {
+    padding: 13px 0;
+    font-size: 14px;
+    vertical-align: top;
+  }
+  .spec-table th {
+    width: 84px;
+    text-align: left;
+    font-weight: 500;
+    color: var(--muted);
+  }
+  .spec-table td {
+    color: var(--ink);
+    line-height: 1.55;
+  }
+  .spec-table td .sub {
+    display: block;
+    font-size: 12.5px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  /* ── Primary CTA Pair ── */
+  .cta-bar {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 8px;
+    padding: 18px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .cta-btn {
+    min-height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14.5px;
+    font-weight: 600;
+    border: 1px solid var(--line-strong);
+    background: #FFFFFF;
+    color: var(--ink);
+  }
+  .cta-btn.solid {
+    background: var(--ink);
+    color: #FFFFFF;
+  }
+  .cta-btn:active { opacity: 0.72; }
+
+  /* ── Sections ── */
+  .sec {
+    padding: 38px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .sec:last-of-type { border-bottom: 0; }
+  .sec-h {
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin: 0 0 18px;
+  }
+  .sec-p {
+    margin: 0 0 12px;
+    font-size: 14.5px;
+    line-height: 1.78;
+    color: var(--ink-soft);
+  }
+  .sec-p:last-child { margin-bottom: 0; }
+
+  /* ── Option Cards (2kg / 5kg) ── */
+  .opt-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+  @media (min-width: 560px) {
+    .opt-grid {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+    }
+  }
+  .opt-card {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    text-align: left;
+  }
+  .opt-card img {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    background: var(--bg-sub);
+    margin-bottom: 10px;
+  }
+  .opt-line {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .opt-line strong {
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .opt-line .price {
+    font-size: 15px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .opt-note {
+    margin: 4px 0 0;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  /* ── Direct Order Form ── */
+  .order-rows {
+    border-top: 1px solid var(--line);
+    margin-bottom: 14px;
+  }
+  .order-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .order-row-name strong {
+    display: block;
+    font-size: 14.5px;
+    font-weight: 600;
+  }
+  .order-row-name span {
+    font-size: 12.5px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .stepper {
+    display: flex;
+    align-items: center;
+    border: 1px solid var(--line-strong);
+    flex-shrink: 0;
+  }
+  .stepper button {
+    width: 38px;
+    height: 38px;
+    border: 0;
+    background: transparent;
+    font-size: 18px;
+    line-height: 1;
+  }
+  .stepper output {
+    min-width: 32px;
+    text-align: center;
+    font-size: 14px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .total-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    padding: 10px 0 20px;
+    border-bottom: 1px solid var(--line-strong);
+    margin-bottom: 20px;
+  }
+  .total-row span {
+    font-size: 14px;
+    color: var(--ink-soft);
+  }
+  .total-row strong {
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+  }
+  .field {
+    margin-bottom: 12px;
+  }
+  .field label {
+    display: block;
+    font-size: 12.5px;
+    color: var(--muted);
+    margin-bottom: 5px;
+  }
+  .field input {
+    width: 100%;
+    padding: 11px 12px;
+    font: inherit;
+    font-size: 14.5px;
+    color: var(--ink);
+    background: #FFFFFF;
+    border: 1px solid var(--line);
+    border-radius: 0;
+    appearance: none;
+  }
+  .field input:focus {
+    outline: none;
+    border-color: var(--line-strong);
+  }
+  .bank-line {
+    margin: 18px 0 16px;
+    padding: 14px 16px;
+    background: var(--bg-sub);
+    border: 1px solid var(--line);
+  }
+  .bank-line .bank-label {
+    font-size: 12.5px;
+    color: var(--muted);
+    margin-bottom: 3px;
+  }
+  .bank-line .bank-acct {
+    font-family: var(--mono);
+    font-size: 15.5px;
+    font-weight: 600;
+    color: var(--ink);
+    user-select: text;
+    -webkit-user-select: text;
+  }
+  .bank-line .bank-sub {
+    font-size: 12.5px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .order-feedback {
+    margin: 10px 0 0;
+    font-size: 13px;
+    color: var(--green);
+    min-height: 18px;
+  }
+  .order-preview {
+    display: none;
+    margin-top: 12px;
+  }
+  .order-preview.show { display: block; }
+  .order-preview label {
+    display: block;
+    font-size: 12.5px;
+    color: var(--green);
+    font-weight: 500;
+    margin-bottom: 6px;
+  }
+  .order-preview textarea {
+    width: 100%;
+    padding: 12px;
+    font: inherit;
+    font-size: 13.5px;
+    line-height: 1.65;
+    color: var(--ink);
+    background: #FFFFFF;
+    border: 1px solid var(--line-strong);
+    border-radius: 0;
+    user-select: text;
+    -webkit-user-select: text;
+  }
+  .order-help {
+    margin: 8px 0 0;
+    font-size: 12.5px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  /* ── Photo Grid (exact native ratios) ── */
+  .photo-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin-top: 18px;
+  }
+  .photo-grid .r-16-9 {
+    grid-column: span 2;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    background: var(--bg-sub);
+  }
+  .photo-grid .r-9-16 {
+    aspect-ratio: 9 / 16;
+    object-fit: cover;
+    background: var(--bg-sub);
+  }
+
+  /* ── Shipping & Refund Subheads ── */
+  .sub-h {
+    font-size: 14px;
+    font-weight: 700;
+    margin: 20px 0 6px;
+    color: var(--ink);
+  }
+  .sub-h:first-of-type { margin-top: 0; }
+
+  /* ── Footer ── */
+  .footer {
+    background: var(--bg-sub);
+    border-top: 1px solid var(--line);
+    padding: 32px 0 calc(32px + env(safe-area-inset-bottom));
+    font-size: 13px;
+    line-height: 1.8;
+    color: var(--ink-soft);
+  }
+  .footer strong {
+    display: block;
+    font-size: 14.5px;
+    color: var(--ink);
+    margin-bottom: 6px;
+  }
+  .footer a {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .footer-meta {
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+    font-size: 12px;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a href="#top" class="brand">희팜 <span class="num">42</span></a>
+    <nav class="nav" aria-label="메뉴">
+      <a href="#info">물품정보</a>
+      <a href="#order">주문</a>
+      <a href="#shipping">배송·교환</a>
+      <a href="#footer" class="nav-hide-sm">문의</a>
+    </nav>
+  </div>
+</header>
+
+<div class="hero-img-box" id="top">
+  <img src="img/hero-red.jpg" alt="강원 횡성 안흥면 희팜42 대추방울토마토">
+</div>
+
+<main class="wrap">
+  <section class="prod-header">
+    <p class="prod-brand-line">희팜42 · HEEFARM 42</p>
+    <h1 class="prod-main-title">대추방울토마토</h1>
+    <p class="prod-main-price">20,000원<span>2kg · kg당 10,000원 / 5kg 43,000원</span></p>
+    <p class="prod-main-lead">횡성 안흥면에서 대추방울토마토만 키웁니다.<br>수확한 날 바로 선별해서 5kg(43,000원), 2kg(20,000원) 택배로 보내드립니다.</p>
+  </section>
+
+  <table class="spec-table" aria-label="상품 기본 정보">
+    <tbody>
+      <tr>
+        <th scope="row">배송</th>
+        <td>우체국택배<span class="sub">입금 확인 뒤 포장해서 보내요</span></td>
+      </tr>
+      <tr>
+        <th scope="row">원산지</th>
+        <td>국산 (강원 횡성군 안흥면)</td>
+      </tr>
+      <tr>
+        <th scope="row">배송비</th>
+        <td>무료 배송 (가격에 택배비 포함)</td>
+      </tr>
+      <tr>
+        <th scope="row">출하 기록</th>
+        <td>대전노은 5kg 공동 1위 (26.12.19) · 전국 3등 (26.12.16)</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="cta-bar">
+    <a class="cta-btn solid" href="#order">직거래 주문하기</a>
+    <a class="cta-btn" href="tel:01040343927">전화 문의</a>
+  </div>
+
+  <!-- Options -->
+  <section class="sec" aria-label="구성 선택">
+    <h2 class="sec-h">구성 안내</h2>
+    <div class="opt-grid">
+      <div class="opt-card">
+        <img src="img/box-story.jpg" alt="희팜42 대추방울토마토 2kg 박스">
+        <div class="opt-line">
+          <strong>대추방울토마토 2kg</strong>
+          <span class="price">20,000원</span>
+        </div>
+        <p class="opt-note">택배비 포함 · kg당 10,000원 · 가정용·선물용</p>
+      </div>
+      <div class="opt-card">
+        <img src="img/boxes-5kg.jpg" alt="희팜42 대추방울토마토 5kg 박스">
+        <div class="opt-line">
+          <strong>대추방울토마토 5kg (특)</strong>
+          <span class="price">43,000원</span>
+        </div>
+        <p class="opt-note">택배비 포함 · kg당 8,600원 · 도매시장 동일 규격</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Product Info & Story -->
+  <section class="sec" id="info">
+    <h2 class="sec-h">물품정보</h2>
+    <p class="sec-p">희팜42는 농장과 식탁 사이를 잇는다는 뜻과 함께, 실제 농장 주소인 횡성군 안흥면 주천강로안흥2길 42에서 이름을 따왔습니다.</p>
+    <p class="sec-p">주문을 받은 뒤에 포장해서 보내요. 창고에 오래 쌓아 두지 않고, 도매시장으로 보낼 때처럼 크기별로 나누지 않고 한 상자에 고르게 담습니다.</p>
+    <p class="sec-p">보통 유통되는 토마토는 이동 중 무르지 않게 덜 익은 상태에서 따서 후숙해 파는 경우가 많습니다. 희팜42는 따기 직전까지 나무에서 충분히 익힌 뒤 수확해 바로 보내기 때문에 당도와 신선도가 다릅니다.</p>
+    <p class="sec-p">코코피트 배지에 물과 양분을 자동으로 조절하는 스마트팜 수경재배로 키우고 있습니다. 겨울철에는 날씨에 따라 수확량이 달라져 발송이 하루이틀 늦어질 수 있고, 그럴 때는 미리 연락드립니다.</p>
+
+    <div class="photo-grid">
+      <img class="r-16-9" src="img/hero-greenhouse.jpg" alt="희팜42 스마트팜 온실 전경">
+      <img class="r-16-9" src="img/tomato-closeup.jpg" alt="수확 직전 붉게 익은 대추방울토마토">
+      <img class="r-9-16" src="img/boxes-grid.jpg" alt="출하 대기 중인 5kg 토마토 박스">
+      <img class="r-9-16" src="img/greenhouse-sun.jpg" alt="안흥면 수경재배 온실 내부">
+    </div>
+  </section>
+
+  <!-- Order Form -->
+  <section class="sec" id="order">
+    <h2 class="sec-h">직거래 주문</h2>
+
+    <div class="order-rows">
+      <div class="order-row">
+        <div class="order-row-name">
+          <strong>대추방울토마토 2kg</strong>
+          <span>20,000원 · 택배비 포함</span>
+        </div>
+        <div class="stepper" aria-label="2kg 수량">
+          <button type="button" onclick="changeQty('2kg', -1)" aria-label="2kg 수량 줄이기">−</button>
+          <output id="qty2kg">1</output>
+          <button type="button" onclick="changeQty('2kg', 1)" aria-label="2kg 수량 늘리기">+</button>
+        </div>
+      </div>
+      <div class="order-row">
+        <div class="order-row-name">
+          <strong>대추방울토마토 5kg (특)</strong>
+          <span>43,000원 · 택배비 포함</span>
+        </div>
+        <div class="stepper" aria-label="5kg 수량">
+          <button type="button" onclick="changeQty('5kg', -1)" aria-label="5kg 수량 줄이기">−</button>
+          <output id="qty5kg">0</output>
+          <button type="button" onclick="changeQty('5kg', 1)" aria-label="5kg 수량 늘리기">+</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="total-row">
+      <span>합계 금액 (무료 배송)</span>
+      <strong id="orderTotal">20,000원</strong>
+    </div>
+
+    <div class="field">
+      <label for="buyerName">받는 분 성함</label>
+      <input id="buyerName" type="text" placeholder="예) 홍길동">
+    </div>
+    <div class="field">
+      <label for="buyerPhone">받는 분 연락처</label>
+      <input id="buyerPhone" type="tel" placeholder="예) 010-1234-5678">
+    </div>
+    <div class="field">
+      <label for="buyerZip">배송 주소 (실존 도로명 주소 검색)</label>
+      <div style="display:grid; grid-template-columns:1fr auto; gap:8px; margin-bottom:8px;">
+        <input id="buyerZip" type="text" readonly placeholder="우편번호 (검색으로 자동 입력)">
+        <button class="cta-btn" type="button" onclick="openAddressSearch()" style="min-height:44px; padding:0 16px; white-space:nowrap;">주소 검색</button>
+      </div>
+      <input id="buyerAddr" type="text" readonly placeholder="도로명 주소 (주소 검색 버튼을 눌러 선택하세요)" style="margin-bottom:8px; background:#F7F6F2;">
+      <input id="buyerAddrDetail" type="text" placeholder="상세 주소 (건물명 · 동 · 호수 입력)">
+    </div>
+    <div class="field">
+      <label for="buyerMemo">요청사항 (선택)</label>
+      <input id="buyerMemo" type="text" placeholder="예) 문 앞 보관, 입금자명이 다를 경우 기재">
+    </div>
+
+    <div class="bank-line">
+      <div class="bank-label">입금 계좌 · 예금주 유희찬 (길게 눌러 복사)</div>
+      <div class="bank-acct">3522405917243</div>
+      <div class="bank-sub">농·축협 · 입금 확인 뒤 포장해서 발송해요</div>
+    </div>
+
+    <div class="cta-bar" style="padding:0; border-bottom:0;">
+      <button class="cta-btn solid" type="button" onclick="buildOrderText()">주문서 만들기</button>
+      <a class="cta-btn" href="tel:01040343927">전화 문의</a>
+    </div>
+    <p class="order-feedback" id="orderFeedback" aria-live="polite"></p>
+    <div class="order-preview" id="orderPreviewWrap">
+      <label for="orderPreview">아래 내용을 길게 눌러 복사한 뒤 010-4034-3927 문자·카톡으로 보내주세요</label>
+      <textarea id="orderPreview" rows="8" readonly onclick="this.focus(); this.select();"></textarea>
+    </div>
+    <p class="order-help">입금 후 [주문서 만들기]를 눌러 나온 내용을 010-4034-3927 문자나 카카오톡으로 보내주시면 확인 후 발송합니다.</p>
+  </section>
+
+  <!-- Shipping & Exchange -->
+  <section class="sec" id="shipping">
+    <h2 class="sec-h">배송·교환</h2>
+
+    <h3 class="sub-h">배송</h3>
+    <p class="sec-p">우체국택배로 보내요. 입금이 확인되면 포장해서 발송합니다.</p>
+
+    <h3 class="sub-h">보관</h3>
+    <p class="sec-p">수령 후 꼭지를 떼고 물기 없이 밀폐 용기에 담아 냉장 보관하세요. 드시기 직전에 찬물로 가볍게 씻어 드시면 가장 맛있습니다.</p>
+
+    <h3 class="sub-h">교환·환불</h3>
+    <p class="sec-p">신선식품이라 단순 변심으로는 교환·환불이 어려워요. 받은 상품이 상했거나 잘못 왔다면, 받은 날 사진을 찍어 010-4034-3927로 연락 주세요. 다시 보내 드리거나 환불해 드려요.</p>
+  </section>
+
+  <!-- Inquiry -->
+  <section class="sec">
+    <h2 class="sec-h">문의</h2>
+    <p class="sec-p">상품·배송에 대해 궁금한 점은 편하게 연락 주세요. 사장님이 직접 답해 드려요.</p>
+    <p class="sec-p" style="margin-top:12px;">
+      전화 <a href="tel:01040343927" style="text-decoration:underline;">010-4034-3927</a><br>
+      인스타그램 <a href="https://www.instagram.com/heechan0323/" target="_blank" rel="noopener noreferrer" style="text-decoration:underline;">@heechan0323</a><br>
+      이메일 <span style="user-select:text; -webkit-user-select:text;">heefarm42@naver.com</span>
+    </p>
+  </section>
+</main>
+
+<footer class="footer" id="footer">
+  <div class="wrap">
+    <strong>희팜42 (HEEFARM 42)</strong>
+    강원특별자치도 횡성군 안흥면 주천강로안흥2길 42<br>
+    대표 유희찬 · 사업자등록번호 280-97-01997<br>
+    010-4034-3927 · heefarm42@naver.com
+    <div class="footer-meta">
+      <span>© 2026 희팜42</span>
+      <span>강원 횡성 안흥면 직재배</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+function openAddressSearch() {
+  if (typeof daum === "undefined" || !daum.Postcode) {
+    showFeedback("주소 검색 창을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.");
+    return;
+  }
+  new daum.Postcode({
+    oncomplete: function(data) {
+      var addr = data.userSelectedType === "R" ? data.roadAddress : data.jibunAddress;
+      document.getElementById("buyerZip").value = data.zonecode;
+      document.getElementById("buyerAddr").value = addr;
+      document.getElementById("buyerAddrDetail").focus();
+      showFeedback("실존 주소(" + data.zonecode + ")가 선택됐어요! 상세 주소(동·호수)를 입력해 주세요.");
+    }
+  }).open();
+}
+
+const QTY = { "5kg": 0, "2kg": 1 };
+const PRICE = { "5kg": 43000, "2kg": 20000 };
+
+function formatWon(n) {
+  return n.toLocaleString("ko-KR") + "원";
+}
+
+function changeQty(key, delta) {
+  QTY[key] = Math.max(0, Math.min(50, QTY[key] + delta));
+  document.getElementById(key === "5kg" ? "qty5kg" : "qty2kg").textContent = String(QTY[key]);
+  const total = QTY["5kg"] * PRICE["5kg"] + QTY["2kg"] * PRICE["2kg"];
+  document.getElementById("orderTotal").textContent = formatWon(total);
+}
+
+function showFeedback(msg) {
+  document.getElementById("orderFeedback").textContent = msg;
+}
+
+function buildOrderText() {
+  const total = QTY["5kg"] * PRICE["5kg"] + QTY["2kg"] * PRICE["2kg"];
+  if (total === 0) {
+    showFeedback("수량을 1박스 이상 선택해 주세요.");
+    document.getElementById("orderPreviewWrap").classList.remove("show");
+    return;
+  }
+  const items = [];
+  if (QTY["2kg"] > 0) items.push("2kg " + QTY["2kg"] + "박스");
+  if (QTY["5kg"] > 0) items.push("5kg(특) " + QTY["5kg"] + "박스");
+
+  const name = document.getElementById("buyerName").value.trim();
+  const phone = document.getElementById("buyerPhone").value.trim();
+  const zip = document.getElementById("buyerZip").value.trim();
+  const addr = document.getElementById("buyerAddr").value.trim();
+  const addrDetail = document.getElementById("buyerAddrDetail").value.trim();
+  const memo = document.getElementById("buyerMemo").value.trim();
+
+  if (!name || !phone || !addr) {
+    showFeedback("오배송 방지를 위해 받는 분 성함, 연락처, 주소를 모두 입력해 주세요.");
+    document.getElementById("orderPreviewWrap").classList.remove("show");
+    return;
+  }
+  if (zip && !/^\d{5}$/.test(zip)) {
+    showFeedback("우편번호는 숫자 5자리로 입력해 주세요.");
+    document.getElementById("orderPreviewWrap").classList.remove("show");
+    return;
+  }
+
+  const fullAddr = (zip ? "[" + zip + "] " : "") + addr + (addrDetail ? " " + addrDetail : "");
+  const lines = [
+    "[희팜42 직거래 주문]",
+    "상품: " + items.join(", "),
+    "합계: " + formatWon(total) + " (무료 배송)",
+    "받는 분: " + name,
+    "연락처: " + phone,
+    "주소: " + fullAddr
+  ];
+  if (memo) lines.push("요청사항: " + memo);
+  lines.push("입금계좌: 농·축협 3522405917243 (유희찬)");
+
+  const ta = document.getElementById("orderPreview");
+  ta.value = lines.join("\n");
+  document.getElementById("orderPreviewWrap").classList.add("show");
+  ta.focus();
+  ta.select();
+  showFeedback("주문서가 만들어졌어요! 아래 칸을 길게 눌러 복사하세요.");
+}
+</script>
+</body>
+</html>
